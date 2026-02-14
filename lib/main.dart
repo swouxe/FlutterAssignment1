@@ -26,6 +26,7 @@ final ButtonStyle buttonStyle = ElevatedButton.styleFrom(
 );
 
 
+
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
@@ -34,7 +35,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-
   int? lastNumber;
   Map<int, int> stats = {for (int i = 1; i <= 9; i++) i: 0};
 
@@ -53,79 +53,198 @@ class _MyAppState extends State<MyApp> {
       lastNumber = null;
     });
   }
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-
-  final String title;
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        scaffoldBackgroundColor: bodyColor,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: appBarColor,
+          foregroundColor: textColor,
+        ),
+      ),
+      home: HomePage(
+        lastNumber: lastNumber,
+        onGenerate: generate,
+        stats: stats,
+        onReset: reset,
+      ),
+    );
+  }
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+
+class HomePage extends StatefulWidget {
+  final int? lastNumber;
+  final Function(int) onGenerate;
+  final Map<int, int> stats;
+  final VoidCallback onReset;
+
+  const HomePage({
+    super.key,
+    required this.lastNumber,
+    required this.onGenerate,
+    required this.stats,
+    required this.onReset,
+  });
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage>
+    with SingleTickerProviderStateMixin {
+
+  late AnimationController controller;
+  Timer? timer;
+  Random random = Random();
+  int tempNumber = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    );
+  }
+
+  void start() {
+    controller.forward(from: 0);
+
+    timer = Timer.periodic(const Duration(milliseconds: 100), (t) {
+      setState(() {
+        tempNumber = random.nextInt(9) + 1;
+      });
+    });
+
+    controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        timer?.cancel();
+        widget.onGenerate(tempNumber);
+      }
     });
   }
 
   @override
+  void dispose() {
+    controller.dispose();
+    timer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
     return Scaffold(
       appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+        title: const Text("Random Number Generator"),
+        leading: const IconButton(
+          icon: Icon(Icons.home),
+          onPressed: null, // Disabled
+        ),
       ),
       body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
         child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+
+            if (widget.lastNumber != null)
+              Text(
+                widget.lastNumber.toString(),
+                style: numberStyle,
+              )
+            else
+              const SizedBox(height: 100),
+
+            const SizedBox(height: 40),
+
+            ElevatedButton(
+              style: buttonStyle,
+              onPressed: start,
+              child: const Text("Generate"),
+            ),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton(
+              style: buttonStyle,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => StatisticsPage(
+                      stats: widget.stats,
+                      onReset: widget.onReset,
+                    ),
+                  ),
+                );
+              },
+              child: const Text("View Statistics"),
             ),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+    );
+  }
+}
+
+
+class StatisticsPage extends StatelessWidget {
+  final Map<int, int> stats;
+  final VoidCallback onReset;
+
+  const StatisticsPage({
+    super.key,
+    required this.stats,
+    required this.onReset,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Statistics"),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: Column(
+        children: [
+
+          Expanded(
+            child: ListView(
+              children: stats.entries.map((e) {
+                return ListTile(
+                  title: Text(
+                    "Number ${e.key}: ${e.value}",
+                    style: statsStyle,
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+
+          ElevatedButton(
+            style: buttonStyle,
+            onPressed: onReset,
+            child: const Text("Reset"),
+          ),
+
+          const SizedBox(height: 10),
+
+          ElevatedButton(
+            style: buttonStyle,
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Back to Home"),
+          ),
+
+          const SizedBox(height: 20),
+        ],
       ),
     );
   }
