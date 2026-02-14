@@ -1,3 +1,6 @@
+//Saman Aryal//
+//Prog20261 ; Assignment 1//
+
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';
@@ -33,7 +36,8 @@ class MyApp extends StatefulWidget {
   @override
   State<MyApp> createState() => _MyAppState();
 }
-
+//used some AI to help generate the logic and debug the code//
+//https://chatgpt.com/share/69900693-5430-800a-b48f-89302c721887//
 class _MyAppState extends State<MyApp> {
   int? lastNumber;
   Map<int, int> stats = {for (int i = 1; i <= 9; i++) i: 0};
@@ -77,7 +81,7 @@ class _MyAppState extends State<MyApp> {
 }
 
 
-
+//used some AI to debug some constructors to help show correct data on homepage//
 class HomePage extends StatefulWidget {
   final int? lastNumber;
   final Function(int) onGenerate;
@@ -192,7 +196,8 @@ class _HomePageState extends State<HomePage>
   }
 }
 
-
+//used AI in this page to help generate statistics for the logic//
+//https://chatgpt.com/share/69900693-5430-800a-b48f-89302c721887//
 class StatisticsPage extends StatelessWidget {
   final Map<int, int> stats;
   final VoidCallback onReset;
