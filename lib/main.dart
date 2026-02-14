@@ -6,6 +6,25 @@ void main() {
   runApp(const MyApp());
 }
 
+
+const Color appBarColor = Color(0xFF147CD3);
+const Color bodyColor = Color(0xFF2196F3);
+const Color buttonColor = Color(0xFF147CD3);
+const Color textColor = Colors.white;
+
+const TextStyle numberStyle =
+TextStyle(fontSize: 80, color: textColor, fontWeight: FontWeight.bold);
+
+const TextStyle statsStyle =
+TextStyle(fontSize: 20, color: textColor);
+
+final ButtonStyle buttonStyle = ElevatedButton.styleFrom(
+  backgroundColor: buttonColor,
+  foregroundColor: textColor,
+  minimumSize: const Size(200, 50),
+  elevation: 5,
+);
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
